@@ -138,8 +138,8 @@ export function ExamProvider({ children }: { children: React.ReactNode }) {
     }
 
     setIsInitialized(true);
-    void loadBankAndValidate();
-  }, [loadBankAndValidate]);
+    setIsBankLoading(false);
+  }, []);
 
   const dismissRestoredSessionNotice = useCallback(() => {
     setHasRestoredSessionNotice(false);

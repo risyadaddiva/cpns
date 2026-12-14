@@ -32,7 +32,9 @@ export interface RawBankQuestion {
   nomor: number;
   kategori: QuestionCategory;
   soal: string;
+  soalImage?: string;
   options: Record<OptionLetter, string>;
+  optionImages?: Partial<Record<OptionLetter, string>>;
   kunciJawaban: OptionLetter | string;
   scores: Record<OptionLetter, number | null>;
   penjelasan: string;
@@ -45,8 +47,9 @@ export interface RawBankQuestion {
  */
 export interface ExamOptionDisplay {
   displayKey: OptionLetter; // Label A-E yang tampil ke peserta
-  originalKey: OptionLetter; // Label A-E asli pada CSV untuk pencocokan skor akhir
+  originalKey: OptionLetter; // Label A-E asli pada CSV/Excel untuk pencocokan skor akhir
   text: string;
+  imageUrl?: string;
 }
 
 /**
@@ -55,10 +58,11 @@ export interface ExamOptionDisplay {
 export interface SessionQuestion {
   id: string;
   examNumber: number; // Nomor urut 1..110 setelah pengacakan per kategori
-  originalNumber: number; // Nomor asli pada CSV
+  originalNumber: number; // Nomor asli pada CSV/Excel
   paket: string;
   kategori: QuestionCategory;
   soal: string;
+  soalImage?: string;
   options: ExamOptionDisplay[];
 }
 
@@ -133,6 +137,7 @@ export interface EvaluatedOptionDetail {
   displayKey: OptionLetter;
   originalKey: OptionLetter;
   text: string;
+  imageUrl?: string;
   score: number;
   isCorrectKey: boolean; // Berlaku untuk TWK & TIU
 }
@@ -143,6 +148,7 @@ export interface EvaluatedQuestionDetail {
   originalNumber: number;
   kategori: QuestionCategory;
   soal: string;
+  soalImage?: string;
   options: EvaluatedOptionDetail[];
   selectedDisplayKey: OptionLetter | null;
   selectedOriginalKey: OptionLetter | null;

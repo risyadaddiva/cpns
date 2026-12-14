@@ -108,10 +108,23 @@ export default function QuestionCard({
 
       {/* Question Body & Answer Options */}
       <div className="space-y-6 p-4 sm:p-6">
-        <div
-          className={`font-medium leading-relaxed text-slate-900 dark:text-slate-100 ${questionFontClass}`}
-        >
-          {question.soal}
+        <div className="space-y-4">
+          {question.soal && (
+            <div
+              className={`font-medium leading-relaxed text-slate-900 dark:text-slate-100 ${questionFontClass}`}
+            >
+              {question.soal}
+            </div>
+          )}
+          {question.soalImage && (
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-950">
+              <img
+                src={question.soalImage}
+                alt={`Gambar soal nomor ${question.examNumber}`}
+                className="mx-auto max-h-80 w-auto rounded-xl object-contain"
+              />
+            </div>
+          )}
         </div>
 
         <div className="space-y-2.5" role="radiogroup" aria-label={`Pilihan jawaban soal nomor ${question.examNumber}`}>

@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { ThemeProvider } from '@/context/ThemeContext';
-import { ExamProvider } from '@/context/ExamContext';
+import AppProviders from '@/components/providers/AppProviders';
 
 export const metadata: Metadata = {
-  title: 'Simulasi Tryout CPNS — Sistem CBT SKD (TWK, TIU, TKP)',
+  title: 'AyoCPNS — Simulasi Tryout CBT SKD CPNS',
   description:
-    'Aplikasi web simulasi ujian Computer Based Test (CBT) Seleksi Kompetensi Dasar (SKD) CPNS dengan 5 paket soal, timer 100 menit, penilaian otomatis, dan pembahasan lengkap.',
+    'Platform Tryout CBT SKD CPNS (TWK, TIU, TKP) berbasis CAT dengan sistem penilaian otomatis, timer 100 menit, pembahasan lengkap, dan manajemen paket soal.',
 };
 
 const themeInitScript = `
@@ -33,9 +32,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen font-sans">
-        <ThemeProvider>
-          <ExamProvider>{children}</ExamProvider>
-        </ThemeProvider>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

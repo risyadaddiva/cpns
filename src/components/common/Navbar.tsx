@@ -1,101 +1,178 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, Database } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { signIn, signOut, useSession } from 'next-auth/react';
+import {
+  BookCheck,
+  LogIn,
+  LogOut,
+  Shield,
+  ShoppingBag,
+} from 'lucide-react';
 import AppLogo from './AppLogo';
 import ThemeToggle from './ThemeToggle';
-import ValidationReportModal from './ValidationReportModal';
-import { useExam } from '@/context/ExamContext';
 
 interface NavbarProps {
-  currentStep?: 'landing' | 'identitas' | 'paket' | 'konfirmasi' | 'hasil';
+  currentStep?: 'landing' | 'identitas' | 'paket' | 'konfirmasi' | 'hasil' | 'store' | 'admin';
 }
 
-export default function Navbar({ currentStep = 'landing' }: NavbarProps) {
-  const { validationReport } = useExam();
-  const [reportOpen, setReportOpen] = useState(false);
+export default function Navbar({ currentStep = 'store' }: NavbarProps) {
+  const pathname = usePathname();
+  const { data: session, status } = useSession();
 
-  const steps = [
-    { key: 'identitas', label: '1. Identitas' },
-    { key: 'paket', label: '2. Pilih Paket' },
-    { key: 'konfirmasi', label: '3. Konfirmasi' },
-  ] as const;
-
-  const showStepper =
-    currentStep === 'identitas' || currentStep === 'paket' || currentStep === 'konfirmasi';
+  const isAdmin = session?.user?.role === 'admin';
 
   return (
-    <>
-      <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 dark:border-slate-800 dark:bg-slate-900/95">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 dark:border-slate-800 dark:bg-slate-900/95">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-6">
           <Link href="/" className="focus:outline-none">
-            <AppLogo />
+            <AppLogo subtitle="Platform Tryout SKD CPNS" />
           </Link>
 
-          {showStepper && (
-            <nav
-              aria-label="Tahapan persiapan ujian"
-              className="hidden items-center gap-2 md:flex"
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+            <Link
+              href="/"
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                pathname === '/'
+                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
             >
-              {steps.map((step, idx) => {
-                const activeIdx = steps.findIndex((s) => s.key === currentStep);
-                const isActive = step.key === currentStep;
-                const isCompleted = idx < activeIdx;
+              <ShoppingBag className="h-3.5 w-3.5" />
+              Katalog Paket
+            </Link>
 
-                return (
-                  <React.Fragment key={step.key}>
-                    <span
-                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                        isActive
-                          ? 'bg-blue-700 text-white dark:bg-blue-600'
-                          : isCompleted
-                            ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
-                            : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                      }`}
-                    >
-                      {step.label}
-                    </span>
-                    {idx < steps.length - 1 && (
-                      <span className="h-px w-4 bg-slate-300 dark:bg-slate-700" />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </nav>
-          )}
+            {session?.user && (
+              <Link
+                href="/paket-saya"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  pathname.startsWith('/paket-saya')
+                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <BookCheck className="h-3.5 w-3.5" />
+                Paket &amp; Riwayat Saya
+              </Link>
+            )}
 
-          <div className="flex items-center gap-2">
-            {validationReport && (
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  pathname.startsWith('/admin') || currentStep === 'admin'
+                    ? 'bg-blue-700 text-white dark:bg-blue-600'
+                    : 'text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/60'
+                }`}
+              >
+                <Shield className="h-3.5 w-3.5" />
+                Panel Admin
+              </Link>
+            )}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+
+          {status === 'loading' ? (
+            <div className="h-9 w-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+          ) : session?.user ? (
+            <div className="flex items-center gap-2">
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-2.5 py-2 text-xs font-bold text-white md:hidden"
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                  Admin
+                </Link>
+              )}
+
+              <Link
+                href="/paket-saya"
+                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
+                title={session.user.email || ''}
+              >
+                {session.user.image ? (
+                  <img
+                    src={session.user.image}
+                    alt={session.user.name || 'Avatar'}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-700 text-[11px] font-bold text-white">
+                    {(session.user.name || 'U').charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span className="hidden max-w-[130px] truncate font-semibold text-slate-800 dark:text-slate-100 sm:inline">
+                  {session.user.name}
+                </span>
+              </Link>
+
               <button
                 type="button"
-                onClick={() => setReportOpen(true)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors ${
-                  validationReport.hasTkpDistributionWarnings
-                    ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                }`}
-                title="Lihat Laporan Validasi Bank Soal CSV (Developer)"
+                onClick={() => void signOut({ callbackUrl: '/' })}
+                title="Keluar dari akun"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-red-50 hover:text-red-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-950/50 dark:hover:text-red-400"
               >
-                <Database className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Validasi CSV</span>
-                {validationReport.hasTkpDistributionWarnings ? (
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                )}
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Keluar</span>
               </button>
-            )}
-            <ThemeToggle />
-          </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void signIn('google', { callbackUrl: pathname || '/' })}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 sm:text-sm"
+            >
+              <LogIn className="h-4 w-4" />
+              <span>Login Google</span>
+            </button>
+          )}
         </div>
-      </header>
+      </div>
 
-      <ValidationReportModal
-        isOpen={reportOpen}
-        onClose={() => setReportOpen(false)}
-        report={validationReport}
-      />
-    </>
+      {/* Mobile quick nav bar when logged in */}
+      {session?.user && (
+        <div className="flex items-center gap-2 overflow-x-auto border-t border-slate-100 bg-slate-50/70 px-4 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-900/70 md:hidden">
+          <Link
+            href="/"
+            className={`whitespace-nowrap rounded-md px-2.5 py-1 font-semibold ${
+              pathname === '/'
+                ? 'bg-blue-700 text-white'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            Katalog Paket
+          </Link>
+          <Link
+            href="/paket-saya"
+            className={`whitespace-nowrap rounded-md px-2.5 py-1 font-semibold ${
+              pathname.startsWith('/paket-saya')
+                ? 'bg-blue-700 text-white'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            Paket &amp; Riwayat Saya
+          </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className={`whitespace-nowrap rounded-md px-2.5 py-1 font-semibold ${
+                pathname.startsWith('/admin')
+                  ? 'bg-blue-700 text-white'
+                  : 'text-blue-700 dark:text-blue-400'
+              }`}
+            >
+              Panel Admin
+            </Link>
+          )}
+        </div>
+      )}
+    </header>
   );
 }

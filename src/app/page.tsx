@@ -1,5 +1,5 @@
-import LandingPage from '@/components/landing/LandingPage';
+import StoreHomePage from '@/components/store/StoreHomePage';
 
-export default function HomeRoute() {
-  return <LandingPage />;
+export default function HomePage() {
+  return <StoreHomePage />;
 }

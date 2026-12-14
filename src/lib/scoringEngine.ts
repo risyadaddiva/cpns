@@ -102,6 +102,7 @@ export function evaluateExamSession(
         displayKey: opt.displayKey,
         originalKey: opt.originalKey,
         text: opt.text,
+        imageUrl: opt.imageUrl,
         score: opt.originalKey === correctOriginalKey ? 5 : 0,
         isCorrectKey: opt.originalKey === correctOriginalKey,
       }));
@@ -112,6 +113,7 @@ export function evaluateExamSession(
         originalNumber: sessionQ.originalNumber,
         kategori: sessionQ.kategori,
         soal: sessionQ.soal,
+        soalImage: sessionQ.soalImage,
         options: evaluatedOptions,
         selectedDisplayKey,
         selectedOriginalKey,
@@ -154,6 +156,7 @@ export function evaluateExamSession(
         displayKey: opt.displayKey,
         originalKey: opt.originalKey,
         text: opt.text,
+        imageUrl: opt.imageUrl,
         score: rawQ.scores[opt.originalKey] ?? 0,
         isCorrectKey: false,
       }));
@@ -164,6 +167,7 @@ export function evaluateExamSession(
         originalNumber: sessionQ.originalNumber,
         kategori: 'TKP',
         soal: sessionQ.soal,
+        soalImage: sessionQ.soalImage,
         options: evaluatedOptions,
         selectedDisplayKey,
         selectedOriginalKey,
@@ -209,7 +213,11 @@ export function evaluateExamSession(
     packageName: session.packageName,
     startTime: session.startTime,
     submittedAt,
-    durationUsedSeconds: calculateDurationUsedSeconds(session.startTime, submittedAt),
+    durationUsedSeconds: calculateDurationUsedSeconds(
+      session.startTime,
+      submittedAt,
+      session.endTime > session.startTime ? session.endTime - session.startTime : undefined
+    ),
     completionType,
     scoreTWK,
     scoreTIU,

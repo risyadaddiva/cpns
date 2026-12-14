@@ -36,6 +36,7 @@ export function randomizeQuestionOptions(
     displayKey: OPTION_LETTERS[index],
     originalKey,
     text: rawQuestion.options[originalKey],
+    imageUrl: rawQuestion.optionImages?.[originalKey],
   }));
 }
 
@@ -46,10 +47,8 @@ export interface RandomizerConfig {
 }
 
 /**
- * Menyusun 110 soal sesi ujian dengan ketentuan:
- * - Pengacakan urutan soal dilakukan secara TERPISAH untuk TWK (1-30), TIU (31-65), dan TKP (66-110).
- * - Opsi A-E diacak namun tetap memetakan originalKey ke opsi aslinya.
- * - Menghapus seluruh kunci jawaban, bobot skor, dan penjelasan dari objek sesi ujian.
+ * Menyusun soal sesi ujian dengan pengacakan terpisah untuk TWK, TIU, dan TKP.
+ * Menghapus seluruh kunci jawaban, bobot skor, dan penjelasan dari objek sesi ujian.
  */
 export function buildRandomizedSessionQuestions(
   packageQuestions: RawBankQuestion[],
@@ -76,6 +75,7 @@ export function buildRandomizedSessionQuestions(
     paket: rawQ.paket,
     kategori: rawQ.kategori,
     soal: rawQ.soal,
+    soalImage: rawQ.soalImage,
     options: randomizeQuestionOptions(rawQ, shuffleOptions, rng),
   }));
 }

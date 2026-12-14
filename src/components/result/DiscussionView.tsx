@@ -204,10 +204,23 @@ export default function DiscussionView({ details, onClose }: DiscussionViewProps
                   </div>
                 </div>
 
-                {/* Question Text */}
-                <p className="mt-3.5 text-sm font-semibold leading-relaxed text-slate-900 dark:text-slate-100 sm:text-base">
-                  {item.soal}
-                </p>
+                {/* Question Text & Image */}
+                <div className="mt-3.5 space-y-3">
+                  {item.soal && (
+                    <p className="text-sm font-semibold leading-relaxed text-slate-900 dark:text-slate-100 sm:text-base">
+                      {item.soal}
+                    </p>
+                  )}
+                  {item.soalImage && (
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-950">
+                      <img
+                        src={item.soalImage}
+                        alt={`Gambar soal nomor ${item.examNumber}`}
+                        className="max-h-72 w-auto rounded-lg object-contain"
+                      />
+                    </div>
+                  )}
+                </div>
 
                 {/* Options List */}
                 <div className="mt-4 space-y-2">
@@ -246,11 +259,18 @@ export default function DiscussionView({ details, onClose }: DiscussionViewProps
                           <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-900/10 text-xs font-extrabold dark:bg-white/10">
                             {opt.displayKey}
                           </span>
-                          <div className="space-y-0.5">
-                            <p className="font-medium leading-relaxed">{opt.text}</p>
+                          <div className="space-y-1.5">
+                            {opt.text && <p className="font-medium leading-relaxed">{opt.text}</p>}
+                            {opt.imageUrl && (
+                              <img
+                                src={opt.imageUrl}
+                                alt={`Gambar opsi ${opt.displayKey}`}
+                                className="max-h-36 w-auto rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700"
+                              />
+                            )}
                             {opt.originalKey !== opt.displayKey && (
                               <span className="inline-block text-[10px] text-slate-500 dark:text-slate-400">
-                                Opsi Asli CSV: {opt.originalKey}
+                                Opsi Asli: {opt.originalKey}
                               </span>
                             )}
                           </div>

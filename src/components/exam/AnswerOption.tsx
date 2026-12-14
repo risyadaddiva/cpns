@@ -37,15 +37,28 @@ export default function AnswerOption({
         {option.displayKey}
       </span>
 
-      <span
-        className={`pt-1 leading-relaxed ${fontSizeClass} ${
-          isSelected
-            ? 'font-semibold text-blue-950 dark:text-blue-100'
-            : 'font-normal text-slate-800 dark:text-slate-200'
-        }`}
-      >
-        {option.text}
-      </span>
+      <div className="flex flex-1 flex-col gap-2.5 pt-1">
+        {option.text && (
+          <span
+            className={`leading-relaxed ${fontSizeClass} ${
+              isSelected
+                ? 'font-semibold text-blue-950 dark:text-blue-100'
+                : 'font-normal text-slate-800 dark:text-slate-200'
+            }`}
+          >
+            {option.text}
+          </span>
+        )}
+        {option.imageUrl && (
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-700 dark:bg-slate-950">
+            <img
+              src={option.imageUrl}
+              alt={`Gambar pilihan ${option.displayKey}`}
+              className="max-h-48 w-auto rounded-lg object-contain"
+            />
+          </div>
+        )}
+      </div>
     </button>
   );
 }

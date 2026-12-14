@@ -1,42 +1,42 @@
-# Simulasi CBT Tryout CPNS (SKD: TWK, TIU, TKP)
+# AyoCPNS — Platform Penjualan & Simulasi Tryout CBT CPNS
 
-Aplikasi web **Computer Based Test (CBT)** modern dan responsif untuk simulasi ujian Seleksi Kompetensi Dasar (SKD) CPNS menggunakan **Next.js (App Router), TypeScript, Tailwind CSS, dan Lucide React**.
-
-Seluruh pemrosesan bank soal CSV, pengacakan soal & opsi jawaban, manajemen waktu mundur 100 menit, penyimpanan progres ujian sementara (`LocalStorage`), hingga perhitungan nilai otomatis dijalankan **100% di sisi client** tanpa database maupun backend.
+Aplikasi web **Computer Based Test (CBT)** komersial untuk penjualan paket dan simulasi ujian Seleksi Kompetensi Dasar (SKD) CPNS menggunakan **Next.js (App Router), TypeScript, Tailwind CSS, MongoDB (Mongoose), NextAuth (Google OAuth), SheetJS (`xlsx`), dan Lucide React**.
 
 ---
 
-## Cara Menjalankan Aplikasi
+## Alur & Fitur Utama
 
-1. Masuk ke direktori proyek:
-   ```bash
-   cd "d:/!ricad/CPNS/TO"
-   ```
-2. Instal dependensi (jika belum):
-   ```bash
-   npm install
-   ```
+### 1. Halaman Katalog & Checkout User
+- **Katalog Paket (`/`)**: Menampilkan daftar paket soal beserta harga, deskripsi, durasi, dan komposisi soal (`TWK`, `TIU`, `TKP`) dari MongoDB.
+- **Autentikasi Google (`/login`)**: Login langsung menggunakan akun Google (`next-auth`).
+- **Checkout QRIS & WhatsApp (`/checkout/[orderId]`)**: User yang melakukan checkout akan mendapatkan kode pesanan, tampilan **QRIS pembayaran**, dan tombol **Konfirmasi ke WhatsApp Admin** dengan format pesan otomatis.
+- **Paket & Riwayat Saya (`/paket-saya`)**: Menampilkan seluruh paket yang sudah diaktifkan oleh admin serta riwayat skor dan pembahasan dari setiap percobaan.
+- **Ujian CBT (`/ujian/[packageId]`)**:
+  - Proteksi akses di sisi server (hanya user yang memiliki akses aktif yang bisa memulai dan mengirim jawaban).
+  - Pengacakan soal terpisah per kategori (TWK, TIU, TKP) dan pengacakan opsi `A–E`.
+  - Timer hitung mundur berbasis timestamp (`LocalStorage` backup tahan *refresh*) + *auto-submit* anti *double-submit*.
+  - Paket soal yang sudah selesai dikerjakan **dapat dikerjakan ulang kapan saja**.
+- **Hasil & Pembahasan (`/hasil/[attemptId]`)**: Ringkasan nilai TWK, TIU, TKP, Total, grafik/progress bar, statistik pengerjaan, pembahasan lengkap, cetak hasil, dan tombol **Kerjakan Lagi**.
+
+### 2. Panel Admin (`/admin`)
+- **Pesanan & Akses User**: Melihat daftar checkout masuk (`Pending`/`Disetujui`/`Ditolak`), klik **Berikan Akses**, atau berikan/cabut akses paket secara langsung berdasarkan email Google user.
+- **Paket & Harga**: Tambah, edit harga jual/harga coret, durasi, deskripsi, status tampil/draft, dan hapus paket soal.
+- **Bank Soal (Manual, Gambar Cloudinary & Upload Excel/CSV)**:
+  - Input atau edit soal secara manual (mendukung TWK, TIU, TKP serta upload gambar untuk pertanyaan dan setiap pilihan jawaban melalui Cloudinary).
+  - Download **Template Excel (`.xlsx`)** sesuai format `Paket_Soal_1.xlsx` (`no, kategori, Soal, Pilihan_A..E, POIN A..E, penjelasan`) dan upload massal file `.xlsx`, `.xls`, atau `.csv`.
+- **Pengaturan QRIS, WhatsApp Admin & Cloudinary**: Atur nomor WhatsApp Admin, nama merchant QRIS, upload gambar QRIS, instruksi pembayaran, dan Cloud Name Cloudinary.
+
+---
+
+## Konfigurasi & Cara Menjalankan
+
+1. Salin `.env.example` menjadi `.env.local` dan lengkapi variabel `MONGODB_URI`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_SETUP_KEY`, serta `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, dan `CLOUDINARY_API_SECRET`.
+2. Pastikan di **Google Cloud Console &rarr; Credentials**, *Authorized redirect URI* sudah menambahkan:
+   - `http://localhost:3000/api/auth/callback/google`
 3. Jalankan server pengembangan lokal:
    ```bash
+   npm install
    npm run dev
    ```
-4. Buka browser dan akses `http://localhost:3000`.
-
-Untuk menjalankan pengujian otomatis:
-```bash
-npm test
-```
-
----
-
-## Fitur Utama
-
-- **Alur Simulasi Resmi**: Landing Page $\rightarrow$ Identitas Peserta $\rightarrow$ Pemilihan 5 Paket Soal $\rightarrow$ Konfirmasi Ujian $\rightarrow$ Pengerjaan CBT $\rightarrow$ Ringkasan Hasil & Pembahasan Lengkap.
-- **Pengacakan Terpisah & Aman**: Urutan soal diacak secara terpisah untuk **TWK (1–30)**, **TIU (31–65)**, dan **TKP (66–110)** beserta urutan pilihan **A–E**. Kunci jawaban dan skor opsi tidak disimpan ke `LocalStorage` selama ujian berlangsung.
-- **Timer 100 Menit Berbasis Timestamp**: Hitung mundur `100:00` (`MM:SS`) tetap akurat ketika halaman direfresh, dilengkapi peringatan visual saat sisa waktu `< 15 menit` dan `< 5 menit`, serta **Auto-Submit** bebas *double-submit* saat mencapai `00:00`.
-- **Sistem Penilaian SKD**:
-  - **TWK (30 soal)**: Benar `+5`, Salah/Kosong `0` (Maks `150`).
-  - **TIU (35 soal)**: Benar `+5`, Salah/Kosong `0` (Maks `175`).
-  - **TKP (45 soal)**: Bobot bertingkat `1–5` sesuai nilai opsi pada CSV, Kosong `0` (Target Maks `225`).
-- **Validasi Bank Soal CSV & Transparansi Data TKP**: Memeriksa komposisi paket, kelengkapan opsi, serta mendeteksi soal TKP dengan skor duplikat (`perlu_tinjau`) tanpa mengarang skor pengganti.
-- **Tema Light & Dark Mode**: Tersimpan otomatis di `LocalStorage` dan konsisten di seluruh halaman.
+4. Buka `http://localhost:3000`. Pada akses pertama saat koleksi `packages` masih kosong, aplikasi otomatis melakukan *seeding* `Paket 1` (110 soal) dari `public/Paket_Soal_1.xlsx` ke database MongoDB `ayocpns`.
+5. Untuk menjadi Admin pertama: login dengan akun Google lalu buka `/admin` dan masukkan `ADMIN_SETUP_KEY` (atau isi `ADMIN_EMAILS` pada `.env.local`).
