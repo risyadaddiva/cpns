@@ -5,6 +5,7 @@ import { ensureInitialPackagesSeeded } from '@/lib/seedDatabase';
 import { TryoutPackage } from '@/models/TryoutPackage';
 import { Question } from '@/models/Question';
 import { UserAccess } from '@/models/UserAccess';
+import { isAccessCurrentlyValid } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,10 +37,7 @@ export async function GET() {
           },
         },
       ]),
-      UserAccess.aggregate<{ _id: string; count: number }>([
-        { $match: { status: 'active' } },
-        { $group: { _id: '$packageId', count: { $sum: 1 } } },
-      ]),
+      UserAccess.find({ status: 'active' }).lean(),
     ]);
 
     const qMap = new Map<string, { TWK: number; TIU: number; TKP: number; total: number }>();
@@ -53,8 +51,10 @@ export async function GET() {
     }
 
     const accMap = new Map<string, number>();
-    for (const row of accessCounts) {
-      accMap.set(String(row._id), row.count);
+    for (const access of accessCounts) {
+      if (!isAccessCurrentlyValid(access)) continue;
+      const packageId = String(access.packageId);
+      accMap.set(packageId, (accMap.get(packageId) ?? 0) + 1);
     }
 
     return NextResponse.json({

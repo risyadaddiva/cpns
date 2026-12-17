@@ -21,6 +21,7 @@ import {
 import Navbar from '@/components/common/Navbar';
 import ScoreCard from '@/components/result/ScoreCard';
 import DiscussionView from '@/components/result/DiscussionView';
+import PassingScoreSummary from '@/components/result/PassingScoreSummary';
 import { ExamResult, STANDARD_MAX_SCORES } from '@/types/exam';
 
 function formatDateTimeId(timestampMs: number): string {
@@ -250,6 +251,15 @@ export default function AttemptResultPage() {
           </div>
         </section>
 
+        <div className="mt-6">
+          <PassingScoreSummary
+            scoreTWK={result.scoreTWK}
+            scoreTIU={result.scoreTIU}
+            scoreTKP={result.scoreTKP}
+            totalScore={result.totalScore}
+            isPassed={result.isPassed}
+          />
+        </div>
         <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <ScoreCard
             title="Nilai TWK"

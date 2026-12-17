@@ -3,6 +3,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { getCurrentDbUser } from '@/lib/auth';
 import { Order } from '@/models/Order';
 import { UserAccess } from '@/models/UserAccess';
+import { calculateAccessExpiry } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,19 +42,13 @@ export async function PATCH(
       }
       await order.save();
 
-      await UserAccess.findOneAndUpdate(
-        { userEmail: order.userEmail.toLowerCase(), packageId: order.packageId },
-        {
-          $set: {
-            userId: order.userId,
-            status: 'active',
-            grantedBy: admin.email,
-            orderId: order._id,
-            grantedAt: new Date(),
-          },
-        },
+      const grantedAt = new Date();
+      const packageIds = order.includedPackageIds?.length ? order.includedPackageIds : [order.packageId];
+      await Promise.all(packageIds.map((packageId) => UserAccess.findOneAndUpdate(
+        { userEmail: order.userEmail.toLowerCase(), packageId },
+        { $set: { userId: order.userId, status: 'active', grantedBy: admin.email, orderId: order._id, grantedAt, expiresAt: calculateAccessExpiry(grantedAt) } },
         { upsert: true, new: true }
-      );
+      )));
     } else {
       order.status = 'rejected';
       order.approvedBy = admin.email;

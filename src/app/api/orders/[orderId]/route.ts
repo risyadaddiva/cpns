@@ -38,6 +38,8 @@ export async function GET(
         orderCode: order.orderCode,
         packageId: String(order.packageId),
         packageName: order.packageName,
+        isBundle: Boolean(order.bundleId),
+        includedPackageIds: (order.includedPackageIds?.length ? order.includedPackageIds : [order.packageId]).map(String),
         amount: order.amount,
         status: order.status,
         userName: order.userName,

@@ -8,6 +8,8 @@ import { ExamAttempt } from '@/models/ExamAttempt';
 import { mapDbQuestionToRaw } from '@/lib/questionMapper';
 import { evaluateExamSession } from '@/lib/scoringEngine';
 import { CompletionType, ExamSession } from '@/types/exam';
+import { MINIMUM_PASS_SCORES } from '@/types/exam';
+import { isAccessCurrentlyValid } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +67,7 @@ export async function POST(
         status: 'active',
       }).lean();
 
-      if (!access) {
+      if (!access || !isAccessCurrentlyValid(access)) {
         return NextResponse.json({ error: 'Akses paket tidak valid.' }, { status: 403 });
       }
     }
@@ -89,6 +91,11 @@ export async function POST(
       completionType,
       Math.max(clientSession.startTime, effectiveSubmittedAt)
     );
+    const isPassed =
+      evaluated.scoreTWK >= MINIMUM_PASS_SCORES.TWK &&
+      evaluated.scoreTIU >= MINIMUM_PASS_SCORES.TIU &&
+      evaluated.scoreTKP >= MINIMUM_PASS_SCORES.TKP;
+    const result = { ...evaluated, isPassed, passThresholds: MINIMUM_PASS_SCORES };
 
     const savedAttempt = await ExamAttempt.create({
       sessionId: evaluated.sessionId,
@@ -105,6 +112,8 @@ export async function POST(
       scoreTIU: evaluated.scoreTIU,
       scoreTKP: evaluated.scoreTKP,
       totalScore: evaluated.totalScore,
+      isPassed,
+      passThresholds: MINIMUM_PASS_SCORES,
       actualMaxTKP: evaluated.actualMaxTKP,
       actualMaxTotal: evaluated.actualMaxTotal,
       isTkpDistributionFullyStandard: evaluated.isTkpDistributionFullyStandard,
@@ -115,7 +124,7 @@ export async function POST(
 
     return NextResponse.json({
       attemptId: String(savedAttempt._id),
-      result: evaluated,
+      result,
     });
   } catch (err) {
     console.error('POST /api/exam/[packageId]/submit error:', err);

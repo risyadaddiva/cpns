@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getCurrentDbUser } from '@/lib/auth';
 import { ExamAttempt } from '@/models/ExamAttempt';
+import { MINIMUM_PASS_SCORES } from '@/types/exam';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,11 @@ export async function GET() {
         scoreTIU: a.scoreTIU,
         scoreTKP: a.scoreTKP,
         totalScore: a.totalScore,
+        isPassed:
+          a.isPassed ??
+          (a.scoreTWK >= MINIMUM_PASS_SCORES.TWK &&
+            a.scoreTIU >= MINIMUM_PASS_SCORES.TIU &&
+            a.scoreTKP >= MINIMUM_PASS_SCORES.TKP),
       })),
     });
   } catch (err) {

@@ -8,6 +8,7 @@ export interface IUserAccess extends Document {
   grantedBy: string;
   orderId?: Types.ObjectId;
   grantedAt: Date;
+  expiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,6 +22,7 @@ const UserAccessSchema = new Schema<IUserAccess>(
     grantedBy: { type: String, required: true, trim: true },
     orderId: { type: Schema.Types.ObjectId, ref: 'Order' },
     grantedAt: { type: Date, default: Date.now },
+    expiresAt: { type: Date },
   },
   { timestamps: true }
 );

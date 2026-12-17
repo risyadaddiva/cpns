@@ -33,6 +33,8 @@ interface AccessRecord {
   status: string;
   grantedBy: string;
   grantedAt: string;
+  expiresAt: string;
+  isExpired: boolean;
 }
 
 interface RegisteredUser {
@@ -385,7 +387,7 @@ export default function OrdersAndAccessTab() {
                 <th className="px-3.5 py-2.5 font-semibold">Email User</th>
                 <th className="px-3.5 py-2.5 font-semibold">Paket Soal</th>
                 <th className="px-3.5 py-2.5 font-semibold">Diaktifkan Oleh</th>
-                <th className="px-3.5 py-2.5 font-semibold">Tanggal Aktif</th>
+                <th className="px-3.5 py-2.5 font-semibold">Masa Aktif</th>
                 <th className="px-3.5 py-2.5 text-right font-semibold">Aksi</th>
               </tr>
             </thead>
@@ -406,8 +408,9 @@ export default function OrdersAndAccessTab() {
                       {acc.packageName}
                     </td>
                     <td className="px-3.5 py-2.5 text-slate-500">{acc.grantedBy}</td>
-                    <td className="px-3.5 py-2.5 text-slate-500">
-                      {new Date(acc.grantedAt).toLocaleString('id-ID')}
+                      <td className="px-3.5 py-2.5 text-slate-500">
+                      {new Date(acc.grantedAt).toLocaleDateString('id-ID')} – {new Date(acc.expiresAt).toLocaleDateString('id-ID')}
+                      {acc.isExpired && <span className="ml-2 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">Kedaluwarsa</span>}
                     </td>
                     <td className="px-3.5 py-2.5 text-right">
                       <button

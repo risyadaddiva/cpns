@@ -16,6 +16,8 @@ export interface IExamAttempt extends Document {
   scoreTIU: number;
   scoreTKP: number;
   totalScore: number;
+  isPassed?: boolean;
+  passThresholds?: { TWK: number; TIU: number; TKP: number };
   actualMaxTKP: number;
   actualMaxTotal: number;
   isTkpDistributionFullyStandard: boolean;
@@ -42,6 +44,8 @@ const ExamAttemptSchema = new Schema<IExamAttempt>(
     scoreTIU: { type: Number, required: true },
     scoreTKP: { type: Number, required: true },
     totalScore: { type: Number, required: true },
+    isPassed: { type: Boolean },
+    passThresholds: { type: Schema.Types.Mixed },
     actualMaxTKP: { type: Number, required: true },
     actualMaxTotal: { type: Number, required: true },
     isTkpDistributionFullyStandard: { type: Boolean, required: true },

@@ -4,6 +4,7 @@ import { getCurrentDbUser } from '@/lib/auth';
 import { TryoutPackage } from '@/models/TryoutPackage';
 import { Question } from '@/models/Question';
 import { UserAccess } from '@/models/UserAccess';
+import { isAccessCurrentlyValid } from '@/lib/access';
 import { mapDbQuestionToRaw } from '@/lib/questionMapper';
 import { createNewExamSession } from '@/lib/examSessionManager';
 
@@ -38,7 +39,7 @@ export async function POST(
         status: 'active',
       }).lean();
 
-      if (!access) {
+      if (!access || !isAccessCurrentlyValid(access)) {
         return NextResponse.json(
           {
             error:

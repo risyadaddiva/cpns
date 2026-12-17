@@ -8,6 +8,8 @@ import { UserAccess } from '@/models/UserAccess';
 import { Order } from '@/models/Order';
 import { ExamAttempt } from '@/models/ExamAttempt';
 import { StoreSettings } from '@/models/StoreSettings';
+import { getAccessExpiry, isAccessCurrentlyValid } from '@/lib/access';
+import { PackageBundle } from '@/models/PackageBundle';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +18,7 @@ export async function GET() {
     await connectToDatabase();
     await ensureInitialPackagesSeeded();
 
-    const [packages, questionCounts, settings, currentUser] = await Promise.all([
+    const [packages, questionCounts, settings, currentUser, bundles] = await Promise.all([
       TryoutPackage.find({ isPublished: true }).sort({ sortOrder: 1, createdAt: 1 }).lean(),
       Question.aggregate<{ _id: { packageId: string; kategori: string }; count: number }>([
         {
@@ -28,6 +30,7 @@ export async function GET() {
       ]),
       StoreSettings.findOne({ key: 'default' }).lean(),
       getCurrentDbUser(),
+      PackageBundle.find({ isPublished: true }).populate('packageIds', 'name price').sort({ createdAt: -1 }).lean(),
     ]);
 
     const countsByPkg = new Map<string, { TWK: number; TIU: number; TKP: number; total: number }>();
@@ -43,7 +46,9 @@ export async function GET() {
     }
 
     const accessSet = new Set<string>();
+    const accessExpiries = new Map<string, string>();
     const pendingOrderByPkg = new Map<string, { id: string; orderCode: string }>();
+    const pendingOrderByBundle = new Map<string, { id: string; orderCode: string }>();
     const attemptsByPkg = new Map<
       string,
       { count: number; latestAttemptId: string; latestScore: number }
@@ -62,11 +67,17 @@ export async function GET() {
       ]);
 
       for (const acc of accessList) {
-        accessSet.add(String(acc.packageId));
+        if (isAccessCurrentlyValid(acc)) {
+          accessSet.add(String(acc.packageId));
+          accessExpiries.set(String(acc.packageId), getAccessExpiry(acc).toISOString());
+        }
       }
       for (const ord of pendingOrders) {
         const pid = String(ord.packageId);
-        if (!pendingOrderByPkg.has(pid)) {
+        if (ord.bundleId) {
+          const bundleId = String(ord.bundleId);
+          if (!pendingOrderByBundle.has(bundleId)) pendingOrderByBundle.set(bundleId, { id: String(ord._id), orderCode: ord.orderCode });
+        } else if (!pendingOrderByPkg.has(pid)) {
           pendingOrderByPkg.set(pid, { id: String(ord._id), orderCode: ord.orderCode });
         }
       }
@@ -103,6 +114,7 @@ export async function GET() {
         durationMinutes: pkg.durationMinutes,
         counts,
         hasAccess,
+        accessExpiresAt: accessExpiries.get(pid) ?? null,
         pendingOrder,
         attemptCount: attemptInfo?.count ?? 0,
         latestAttemptId: attemptInfo?.latestAttemptId ?? null,
@@ -110,8 +122,29 @@ export async function GET() {
       };
     });
 
+    const bundleItems = bundles.map((bundle) => {
+      const included = bundle.packageIds.map((value) => value as unknown as { _id: unknown; name: string; price: number });
+      const includedIds = included.map((item) => String(item._id));
+      const hasAccess = currentUser?.role === 'admin' || included.every((item) => accessSet.has(String(item._id)) || item.price === 0);
+      const activeExpiries = includedIds.map((id) => accessExpiries.get(id)).filter((expiry): expiry is string => Boolean(expiry));
+      const pendingOrder = pendingOrderByBundle.get(String(bundle._id)) ?? null;
+      return {
+        id: String(bundle._id),
+        name: bundle.name,
+        description: bundle.description,
+        price: bundle.price,
+        originalPrice: bundle.originalPrice ?? null,
+        packages: included.map((item) => ({ id: String(item._id), name: item.name })),
+        includedPackageIds: includedIds,
+        hasAccess,
+        accessExpiresAt: activeExpiries.length ? new Date(Math.min(...activeExpiries.map((expiry) => new Date(expiry).getTime()))).toISOString() : null,
+        pendingOrder,
+      };
+    });
+
     return NextResponse.json({
       packages: items,
+      bundles: bundleItems,
       store: settings
         ? {
             storeName: settings.storeName,

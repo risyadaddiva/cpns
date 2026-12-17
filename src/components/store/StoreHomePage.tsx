@@ -22,6 +22,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import Navbar from '@/components/common/Navbar';
+import PassingScoreSummary from '@/components/result/PassingScoreSummary';
+import AccessCountdown from '@/components/common/AccessCountdown';
 
 export interface StorePackageItem {
   id: string;
@@ -38,10 +40,24 @@ export interface StorePackageItem {
     total: number;
   };
   hasAccess: boolean;
+  accessExpiresAt: string | null;
   pendingOrder: { id: string; orderCode: string } | null;
   attemptCount: number;
   latestAttemptId: string | null;
   latestScore: number | null;
+}
+
+interface StoreBundleItem {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  originalPrice: number | null;
+  packages: Array<{ id: string; name: string }>;
+  includedPackageIds: string[];
+  hasAccess: boolean;
+  accessExpiresAt: string | null;
+  pendingOrder: { id: string; orderCode: string } | null;
 }
 
 function formatRupiah(amount: number): string {
@@ -58,6 +74,7 @@ export default function StoreHomePage() {
   const { data: session } = useSession();
 
   const [packages, setPackages] = useState<StorePackageItem[]>([]);
+  const [bundles, setBundles] = useState<StoreBundleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [checkingOutId, setCheckingOutId] = useState<string | null>(null);
@@ -72,6 +89,7 @@ export default function StoreHomePage() {
         throw new Error(data.error || 'Gagal memuat daftar paket.');
       }
       setPackages(data.packages || []);
+      setBundles(data.bundles || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat daftar paket.');
     } finally {
@@ -83,14 +101,15 @@ export default function StoreHomePage() {
     void fetchPackages();
   }, [fetchPackages, session?.user?.email]);
 
-  const handleCheckout = async (pkg: StorePackageItem) => {
+  const handleCheckout = async (pkg: StorePackageItem | StoreBundleItem) => {
+    const isBundle = 'includedPackageIds' in pkg;
     if (!session?.user) {
       await signIn('google', { callbackUrl: '/' });
       return;
     }
 
     if (pkg.hasAccess) {
-      router.push(`/ujian/${pkg.id}`);
+      router.push(isBundle ? '/paket-saya' : `/ujian/${pkg.id}`);
       return;
     }
 
@@ -104,7 +123,7 @@ export default function StoreHomePage() {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ packageId: pkg.id }),
+        body: JSON.stringify(isBundle ? { bundleId: pkg.id } : { packageId: pkg.id }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -117,7 +136,7 @@ export default function StoreHomePage() {
 
       if (data.freeActivated) {
         await fetchPackages();
-        router.push(`/ujian/${pkg.id}`);
+        router.push(isBundle ? '/paket-saya' : `/ujian/${pkg.id}`);
         return;
       }
 
@@ -253,6 +272,10 @@ export default function StoreHomePage() {
           </div>
         </section>
 
+        <div className="mt-6 max-w-2xl">
+          <PassingScoreSummary scoreTWK={0} scoreTIU={0} scoreTKP={0} totalScore={0} compact thresholdOnly />
+        </div>
+
         {/* Catalog Packages Section */}
         <section id="katalog-paket" className="mt-10">
           <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
@@ -285,7 +308,7 @@ export default function StoreHomePage() {
               <p className="font-bold">Gagal Memuat Paket</p>
               <p className="mt-1 text-xs">{error}</p>
             </div>
-          ) : packages.length === 0 ? (
+          ) : packages.length === 0 && bundles.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
               Belum ada paket tryout yang dipublikasikan.
             </div>
@@ -330,6 +353,11 @@ export default function StoreHomePage() {
                           </span>
                         )}
                       </div>
+                      {pkg.hasAccess && pkg.accessExpiresAt && (
+                        <div className="mt-3">
+                          <AccessCountdown expiresAt={pkg.accessExpiresAt} onExpire={() => void fetchPackages()} />
+                        </div>
+                      )}
 
                       {/* Title & Description */}
                       <h3 className="mt-4 text-xl font-extrabold text-slate-900 dark:text-white">
@@ -450,6 +478,27 @@ export default function StoreHomePage() {
                           )}
                         </button>
                       )}
+                    </div>
+                  </article>
+                );
+              })}
+              {bundles.map((bundle) => {
+                const busy = checkingOutId === bundle.id;
+                return (
+                  <article key={bundle.id} className="flex flex-col justify-between rounded-2xl border border-violet-200 bg-white p-6 shadow-2xs dark:border-violet-900/70 dark:bg-slate-900">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300"><Layers className="h-3.5 w-3.5" />BUNDEL · {bundle.packages.length} PAKET</span>
+                        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${bundle.hasAccess ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300'}`}>{bundle.hasAccess ? 'Akses Aktif' : 'Paket Hemat'}</span>
+                      </div>
+                      {bundle.hasAccess && bundle.accessExpiresAt && <div className="mt-3"><AccessCountdown expiresAt={bundle.accessExpiresAt} onExpire={() => void fetchPackages()} /></div>}
+                      <h3 className="mt-4 text-xl font-extrabold text-slate-900 dark:text-white">{bundle.name}</h3>
+                      <p className="mt-1.5 min-h-10 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{bundle.description || 'Dapatkan akses ke beberapa paket tryout sekaligus.'}</p>
+                      <div className="mt-4 flex flex-wrap gap-1.5">{bundle.packages.map((item) => <span key={item.id} className="rounded-md bg-violet-50 px-2 py-1 text-[11px] font-semibold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">{item.name}</span>)}</div>
+                    </div>
+                    <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
+                      <div className="mb-4">{bundle.originalPrice && bundle.originalPrice > bundle.price && <span className="block text-xs text-slate-400 line-through">{formatRupiah(bundle.originalPrice)}</span>}<span className="text-2xl font-extrabold text-violet-700 dark:text-violet-400">{formatRupiah(bundle.price)}</span></div>
+                      {bundle.hasAccess ? <Link href="/paket-saya" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white"><CheckCircle2 className="h-4 w-4" />Lihat Paket Saya</Link> : bundle.pendingOrder ? <Link href={`/checkout/${bundle.pendingOrder.id}`} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950"><QrCode className="h-4 w-4" />Lanjutkan Checkout</Link> : <button type="button" disabled={busy} onClick={() => void handleCheckout(bundle)} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-3 text-sm font-bold text-white hover:bg-violet-800 disabled:opacity-60">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}{session?.user ? 'Beli Bundel' : 'Login & Beli Bundel'}</button>}
                     </div>
                   </article>
                 );

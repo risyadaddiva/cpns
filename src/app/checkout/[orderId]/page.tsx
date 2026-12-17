@@ -23,6 +23,8 @@ interface OrderDetail {
   orderCode: string;
   packageId: string;
   packageName: string;
+  isBundle: boolean;
+  includedPackageIds: string[];
   amount: number;
   status: 'pending' | 'approved' | 'rejected';
   userName: string;
@@ -136,7 +138,7 @@ export default function CheckoutOrderPage() {
       `• Kode Pesanan: ${order.orderCode}\n` +
       `• Nama: ${order.userName}\n` +
       `• Email Google: ${order.userEmail}\n` +
-      `• Paket: ${order.packageName}\n` +
+      `• ${order.isBundle ? 'Bundel' : 'Paket'}: ${order.packageName}\n` +
       `• Nominal: ${formatRupiah(order.amount)}\n\n` +
       `Mohon untuk diaktifkan akses paketnya. Terima kasih.`
   );
@@ -204,11 +206,11 @@ export default function CheckoutOrderPage() {
                 Pembayaran Dikonfirmasi! Paket Anda Sudah Aktif
               </h2>
               <p className="mt-1 text-xs text-emerald-800 dark:text-emerald-300">
-                Anda sekarang dapat mengerjakan {order.packageName} berulang kali kapan saja.
+                Anda sekarang dapat mengerjakan {order.isBundle ? 'seluruh paket dalam ' : ''}{order.packageName} berulang kali selama masa aktif.
               </p>
               <button
                 type="button"
-                onClick={() => router.push(`/ujian/${order.packageId}`)}
+                onClick={() => router.push(order.isBundle ? '/paket-saya' : `/ujian/${order.packageId}`)}
                 className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"
               >
                 <Play className="h-4 w-4 fill-current" />

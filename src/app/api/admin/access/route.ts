@@ -5,6 +5,7 @@ import { UserAccess } from '@/models/UserAccess';
 import { User } from '@/models/User';
 import { TryoutPackage } from '@/models/TryoutPackage';
 import { Order } from '@/models/Order';
+import { calculateAccessExpiry, getAccessExpiry, isAccessCurrentlyValid } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +37,8 @@ export async function GET() {
           status: a.status,
           grantedBy: a.grantedBy,
           grantedAt: a.grantedAt,
+          expiresAt: getAccessExpiry(a),
+          isExpired: !isAccessCurrentlyValid(a),
         };
       }),
       users: users.map((u) => ({
@@ -89,6 +92,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Paket tidak ditemukan.' }, { status: 404 });
     }
 
+    const grantedAt = new Date();
     const access = await UserAccess.findOneAndUpdate(
       { userEmail, packageId: pkg._id },
       {
@@ -96,7 +100,8 @@ export async function POST(req: NextRequest) {
           userId: targetUser?._id,
           status: 'active',
           grantedBy: admin.email,
-          grantedAt: new Date(),
+          grantedAt,
+          expiresAt: calculateAccessExpiry(grantedAt),
         },
       },
       { upsert: true, new: true }

@@ -13,14 +13,16 @@ import {
   Shield,
   ShieldAlert,
   ShoppingBag,
+  PackageOpen,
 } from 'lucide-react';
 import Navbar from '@/components/common/Navbar';
 import OrdersAndAccessTab from '@/components/admin/OrdersAndAccessTab';
 import PackagesTab from '@/components/admin/PackagesTab';
 import QuestionsTab from '@/components/admin/QuestionsTab';
 import SettingsTab from '@/components/admin/SettingsTab';
+import BundlesTab from '@/components/admin/BundlesTab';
 
-type AdminTab = 'orders' | 'packages' | 'questions' | 'settings';
+type AdminTab = 'orders' | 'packages' | 'bundles' | 'questions' | 'settings';
 
 export default function AdminDashboardPage() {
   const { data: session, status: authStatus, update: updateSession } = useSession();
@@ -173,6 +175,7 @@ export default function AdminDashboardPage() {
   const tabs: Array<{ key: AdminTab; label: string; icon: React.ReactNode }> = [
     { key: 'orders', label: 'Pesanan & Akses User', icon: <ShoppingBag className="h-4 w-4" /> },
     { key: 'packages', label: 'Paket & Harga', icon: <Layers className="h-4 w-4" /> },
+    { key: 'bundles', label: 'Bundel Paket', icon: <PackageOpen className="h-4 w-4" /> },
     {
       key: 'questions',
       label: 'Bank Soal & Import Excel',
@@ -222,6 +225,7 @@ export default function AdminDashboardPage() {
         {/* Active Tab Content */}
         {activeTab === 'orders' && <OrdersAndAccessTab />}
         {activeTab === 'packages' && <PackagesTab />}
+        {activeTab === 'bundles' && <BundlesTab />}
         {activeTab === 'questions' && <QuestionsTab />}
         {activeTab === 'settings' && <SettingsTab />}
       </main>

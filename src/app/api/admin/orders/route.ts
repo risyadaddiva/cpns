@@ -36,6 +36,8 @@ export async function GET(req: NextRequest) {
         userName: o.userName,
         packageId: String(o.packageId),
         packageName: o.packageName,
+        isBundle: Boolean(o.bundleId),
+        includedPackageIds: (o.includedPackageIds?.length ? o.includedPackageIds : [o.packageId]).map(String),
         amount: o.amount,
         status: o.status,
         notes: o.notes || '',

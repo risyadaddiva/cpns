@@ -84,7 +84,7 @@ export default function LandingPage() {
                   href="/identitas"
                   className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-blue-700 px-6 py-3.5 text-base font-bold text-white shadow-sm transition-all hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-500/30 dark:bg-blue-600 dark:hover:bg-blue-500"
                 >
-                  Mulai Tryout
+                  Mulai Tryoutf
                   <ArrowRight className="h-5 w-5" />
                 </Link>
                 <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">

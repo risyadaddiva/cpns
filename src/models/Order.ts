@@ -9,6 +9,8 @@ export interface IOrder extends Document {
   userName: string;
   packageId: Types.ObjectId;
   packageName: string;
+  bundleId?: Types.ObjectId;
+  includedPackageIds?: Types.ObjectId[];
   amount: number;
   status: OrderStatus;
   paymentMethod: string;
@@ -27,6 +29,8 @@ const OrderSchema = new Schema<IOrder>(
     userName: { type: String, required: true, trim: true },
     packageId: { type: Schema.Types.ObjectId, ref: 'TryoutPackage', required: true, index: true },
     packageName: { type: String, required: true, trim: true },
+    bundleId: { type: Schema.Types.ObjectId, ref: 'PackageBundle', index: true },
+    includedPackageIds: [{ type: Schema.Types.ObjectId, ref: 'TryoutPackage' }],
     amount: { type: Number, required: true, min: 0 },
     status: {
       type: String,

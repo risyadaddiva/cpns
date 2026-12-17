@@ -15,6 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import Navbar from '@/components/common/Navbar';
+import AccessCountdown from '@/components/common/AccessCountdown';
 import { StorePackageItem } from '@/components/store/StoreHomePage';
 
 interface AttemptItem {
@@ -141,6 +142,7 @@ export default function MyPackagesPage() {
                           {pkg.counts.TWK} TWK &bull; {pkg.counts.TIU} TIU &bull; {pkg.counts.TKP}{' '}
                           TKP ({pkg.counts.total} Soal)
                         </p>
+                        {pkg.accessExpiresAt && <div className="mt-3"><AccessCountdown expiresAt={pkg.accessExpiresAt} onExpire={() => void loadData()} /></div>}
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">

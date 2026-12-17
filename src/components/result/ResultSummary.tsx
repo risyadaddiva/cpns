@@ -20,6 +20,7 @@ import { useExam } from '@/context/ExamContext';
 import { STANDARD_MAX_SCORES } from '@/types/exam';
 import ScoreCard from './ScoreCard';
 import DiscussionView from './DiscussionView';
+import PassingScoreSummary from './PassingScoreSummary';
 
 function formatDateTimeId(timestampMs: number): string {
   try {
@@ -240,6 +241,15 @@ export default function ResultSummary() {
         </section>
 
         {/* Score Summary Cards */}
+        <div className="mt-6">
+          <PassingScoreSummary
+            scoreTWK={examResult.scoreTWK}
+            scoreTIU={examResult.scoreTIU}
+            scoreTKP={examResult.scoreTKP}
+            totalScore={examResult.totalScore}
+            isPassed={examResult.isPassed}
+          />
+        </div>
         <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <ScoreCard
             title="Nilai TWK"

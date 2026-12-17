@@ -22,6 +22,12 @@ export const STANDARD_MAX_SCORES = {
   TOTAL: 550,
 } as const;
 
+export const MINIMUM_PASS_SCORES = {
+  TWK: 65,
+  TIU: 80,
+  TKP: 166,
+} as const;
+
 /**
  * Representasi mentah satu baris soal dari Bank_Soal_CPNS_Normalisasi.csv.
  * Hanya disimpan di memori bank soal & engine penilaian (TIDAK disimpan ke LocalStorage sesi ujian).
@@ -191,6 +197,8 @@ export interface ExamResult {
   scoreTIU: number;
   scoreTKP: number;
   totalScore: number;
+  isPassed?: boolean;
+  passThresholds?: typeof MINIMUM_PASS_SCORES;
   actualMaxTKP: number;
   actualMaxTotal: number;
   isTkpDistributionFullyStandard: boolean;
